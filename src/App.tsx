@@ -37,29 +37,29 @@ const PLANTS: Plant[] = [
   {
     letter: "P",
     name: "Elm Plant",
-    clue: "Exit Stearns Center and walk along the sidewalk west until you find the first tree in the row whose name starts with an “E”.",
+    clue: "Exit Stearns Center and walk along the sidewalk by Huntington Ave-- continue until you find the first tree in the row whose name starts with an “E”.",
     fact: "Elms (Ulmus genus, family Ulmaceae) are fast-growing deciduous or semi-deciduous trees native mostly to northern temperate regions, famous for their vase-like canopies and tough, split-resistant wood.",
     tile: "#1F3D2B",
   },
   {
     letter: "L",
-    name: "Eastern Redbud",
-    clue: "Keep heading west from the elm until you spot a small tree with heart-shaped leaves and pink spring blooms.",
-    fact: "Redbud flowers grow right out of the bark and branches, before the leaves appear. Its heart-shaped leaves and bean-like pods make it easy to spot even in winter.",
+    name: "Calycanthus Floridus",
+    clue: "Standing across from the three maples that watch West Village G, find the Shrub whose common name is shared with a Goddess of Love.",
+    fact: "Calycanthus floridus is a native shrub with deep maroon flowers that smell fruity and sweet. Its bark and leaves are spicy-scented when crushed, which is why it is often called sweetshrub.",
     tile: "#B3122A",
   },
   {
     letter: "A",
-    name: "Ginkgo",
-    clue: "Find the tree with fan-shaped leaves, older than the dinosaurs. They turn butter-yellow and drop all at once.",
-    fact: "Ginkgo is often called a living fossil: its lineage goes back hundreds of millions of years, and it survives city air better than most trees.",
+    name: "Weeping Katsura Tree",
+    clue: "This tree stands at the end of Meserve Hall; it’s romance is only matched by its sadness.",
+    fact: "Katsura trees have heart-shaped leaves that smell like cotton candy or brown sugar as they turn yellow in autumn. The weeping form drapes its branches all the way to the ground.",
     tile: "#E2B93B",
   },
   {
     letter: "Y",
-    name: "Sugar Maple",
-    clue: "Find the tree whose leaf is on the Canadian flag. Its sap makes syrup.",
-    fact: "Sugar maples are famous for fall color, and the sap they carry in late winter is boiled down to make maple syrup.",
+    name: "Callery Pear",
+    clue: "This fruit-bearing tree stands between Shillman Hall and Centennial Common, providing shade for the students sitting in the picnic table and chairs beneath it.",
+    fact: "Callery pears are among the first trees to bloom in spring, covering their branches in white flowers. In fall their glossy leaves turn shades of red, orange and purple.",
     tile: "#2F5D3A",
   },
 ];
@@ -402,15 +402,16 @@ export default function App() {
           <p className="leading-[36px]">Good afternoon!</p>
           <p className="leading-[36px]">Ready to find a plant?</p>
         </div>
-        <div className="absolute left-[26px] top-[178px] h-[193px] w-[346px] rounded-[12px] bg-[#1f3d2b]" />
-        <p className={`absolute left-[47px] top-[219px] h-[100px] w-[295px] text-[20px] italic leading-[24px] text-white ${FONT.body}`}>{n >= 4 ? "You have every letter! Spell PLAY and take a photo of the word." : cur.clue}</p>
-        <p className={`absolute left-[47px] top-[190px] w-[129px] text-[14px] leading-[24px] text-white ${FONT.body}`}>TODAY’S HUNT</p>
-        <button
-          onClick={() => go(n >= 4 ? "camera" : "hunt")}
-          className="absolute left-[47px] top-[328px] flex h-[33px] w-[117px] items-center justify-center rounded-[12px] bg-[#e6f1c0] p-[10px] transition active:scale-95"
-        >
-          <span className={`w-[90px] whitespace-nowrap text-center text-[18px] font-bold leading-[24px] text-[#578833] ${FONT.body}`}>{n === 0 ? "Start Hunt" : n >= 4 ? "Last step" : "Continue"}</span>
-        </button>
+        <div className="absolute left-[26px] top-[178px] z-10 flex w-[346px] flex-col items-start rounded-[12px] bg-[#1f3d2b] px-[21px] pb-[12px] pt-[12px]">
+          <p className={`text-[14px] leading-[24px] text-white ${FONT.body}`}>TODAY’S HUNT</p>
+          <p className={`mt-[5px] w-[295px] text-[20px] italic leading-[24px] text-white ${FONT.body}`}>{n >= 4 ? "You have every letter! Spell PLAY and take a photo of the word." : cur.clue}</p>
+          <button
+            onClick={() => go(n >= 4 ? "camera" : "hunt")}
+            className="mt-[14px] flex h-[33px] w-[117px] items-center justify-center rounded-[12px] bg-[#e6f1c0] p-[10px] transition active:scale-95"
+          >
+            <span className={`w-[90px] whitespace-nowrap text-center text-[18px] font-bold leading-[24px] text-[#578833] ${FONT.body}`}>{n === 0 ? "Start Hunt" : n >= 4 ? "Last step" : "Continue"}</span>
+          </button>
+        </div>
         <div className="pointer-events-none absolute left-[40px] top-[385px] h-[408px] w-[323px]">
           <div className="absolute inset-0 overflow-hidden">
             <Img s={linger} className="absolute left-[-30.92%] top-[-25.17%] h-[125.17%] w-[158.09%] max-w-none" />
@@ -431,12 +432,14 @@ export default function App() {
         {[26, 113, 200, 287].map((x, i) => (
           <div key={x} className="absolute top-[82px] h-[8px] w-[82px] rounded-[10px] transition-colors" style={{ left: x, background: i <= n ? "#1f3d2b" : "#b4b4b4" }} />
         ))}
-        <div className="absolute left-[26px] top-[143px] h-[172px] w-[343px] rounded-[12px] bg-[#1f3d2b]" />
-        <p className={`absolute left-[47px] top-[184px] h-[100px] w-[295px] text-[20px] italic leading-[24px] text-white ${FONT.body}`}>{cur.clue}</p>
-        <p className={`absolute left-[47px] top-[155px] w-[129px] text-[14px] leading-[24px] text-white ${FONT.body}`}>THE CLUE</p>
-        <button
+        <div className="absolute left-[26px] top-[143px] flex w-[343px] flex-col">
+          <div className="rounded-[12px] bg-[#1f3d2b] px-[21px] pb-[26px] pt-[12px]">
+            <p className={`text-[14px] leading-[24px] text-white ${FONT.body}`}>THE CLUE</p>
+            <p className={`mt-[5px] w-[295px] text-[20px] italic leading-[24px] text-white ${FONT.body}`}>{cur.clue}</p>
+          </div>
+          <button
           onClick={() => go("camera")}
-          className="absolute left-[26px] top-[345px] flex h-[57px] w-[343px] items-center justify-center gap-[10px] rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#c0cb9b] p-[10px] transition active:scale-[0.98]"
+          className="mt-[30px] flex h-[57px] w-[343px] shrink-0 items-center justify-center gap-[10px] rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#c0cb9b] p-[10px] transition active:scale-[0.98]"
         >
           <span className={`whitespace-nowrap text-[20px] leading-[24px] text-black ${FONT.body}`}>{n >= 4 ? "I found all the letters! Take photo" : "I found it! Take photo"}</span>
           <span className="relative size-[24px] shrink-0 overflow-clip">
@@ -447,9 +450,10 @@ export default function App() {
             </span>
           </span>
         </button>
-        <div className="absolute left-[26px] top-[430px] flex flex-col gap-2">
-          <span className={`text-[14px] leading-[24px] text-[#164f31] ${FONT.body}`}>YOUR LETTERS</span>
-          <Letters n={n} size={44} />
+          <div className="mt-[28px] flex flex-col gap-2">
+            <span className={`text-[14px] leading-[24px] text-[#164f31] ${FONT.body}`}>YOUR LETTERS</span>
+            <Letters n={n} size={44} />
+          </div>
         </div>
         <NavBar active="hunt" go={go} n={n} />
       </>
@@ -517,7 +521,7 @@ export default function App() {
     screen = (
       <>
         <p className={`absolute left-[102px] top-[78px] h-[19px] w-[222px] text-[16px] font-medium text-[#164f31] ${FONT.inter}`}>PLANT {k} of 4 FOUND</p>
-        <p className={`absolute left-[102px] top-[98px] w-[260px] whitespace-nowrap text-[30px] leading-[normal] text-[#164f31] ${FONT.display}`}>{found.name}</p>
+        <p className={`absolute left-[102px] top-[98px] w-[270px] whitespace-nowrap leading-[normal] text-[#164f31] ${FONT.display}`} style={{ fontSize: found.name.length > 12 ? 24 : 30, top: found.name.length > 12 ? 104 : 98 }}>{found.name}</p>
         <div className="pop absolute left-[28px] top-[76px] size-[61px]" key={k}>
           <Img s={check} className="absolute inset-0 block size-full max-w-none" />
         </div>
