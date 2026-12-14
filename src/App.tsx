@@ -77,7 +77,7 @@ function NavBar({ active, go }: { active: "home" | "hunt" | "ranks" | "map"; go:
   const lab = (on: boolean) => (on ? "text-[#1f3d2b]" : "text-[#1f3d2b4d]");
   const L = "absolute text-[14px] leading-[24px] font-[Istok_Web]";
   return (
-    <div className="absolute left-[22px] top-[788px] h-[71px] w-[359px]">
+    <div className="absolute bottom-[15px] left-[22px] h-[71px] w-[359px]">
       <div className="absolute inset-[0_0_5.63%_0] rounded-[12px] border border-solid border-[#1f3d2b] bg-[#e6f1c0]" />
       <p className={`${L} inset-[47.89%_77.99%_2.82%_10.03%] ${lab(active === "home")}`}>Home</p>
       <p className={`${L} inset-[47.89%_53.2%_2.82%_34.82%] ${lab(active === "hunt")}`}>Hunt</p>
@@ -187,7 +187,7 @@ function Secondary({ children, onClick }: { children: ReactNode; onClick: () => 
 /* ───────────── app ───────────── */
 
 const STAGE_W = 402;
-const STAGE_H = 874;
+const STAGE_MIN_H = 720; // shortest layout the screens are designed to fit
 
 
 // Simple illustrated profile pictures: [background, skin, hair, shirt, hair style]
@@ -225,10 +225,10 @@ function Face({ i }: { i: number }) {
 const MAP_W = 2000;
 const MAP_H = 859;
 const MAP_TOP = 52;
-const MAP_VIEW_H = 874 - MAP_TOP;
 const YOU = { x: 754, y: 640 }; // where the blue dot sits on the full map
 
-function MapView({ scale }: { scale: number }) {
+function MapView({ scale, stageH }: { scale: number; stageH: number }) {
+  const MAP_VIEW_H = stageH - MAP_TOP;
   const clamp = (x: number, y: number) => ({
     x: Math.min(0, Math.max(402 - MAP_W, x)),
     y: Math.min(0, Math.max(MAP_VIEW_H - MAP_H, y)),
@@ -294,6 +294,7 @@ export default function App() {
   const [photos, setPhotos] = useState<(string | undefined)[]>([]);
   const [checking, setChecking] = useState(false);
   const [scale, setScale] = useState(1);
+  const [stageH, setStageH] = useState(874);
   const fileRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState(false); // live camera preview is running
@@ -309,7 +310,11 @@ export default function App() {
   }
 
   useEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H));
+    const fit = () => {
+      const sc = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_MIN_H);
+      setScale(sc);
+      setStageH(window.innerHeight / sc);
+    };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
@@ -461,9 +466,9 @@ export default function App() {
     ] as const;
     screen = (
       <>
-        <div className="absolute left-[43px] top-[139px] h-[451px] w-[318px] overflow-hidden rounded-[12px] bg-[#1f3d2b]">
+        <div className="absolute bottom-[284px] left-[43px] top-[139px] w-[318px] overflow-hidden rounded-[12px] bg-[#1f3d2b]">
           <video ref={videoRef} playsInline muted className={`absolute inset-0 size-full object-cover ${live ? "" : "hidden"}`} style={facing === "user" ? { transform: "scaleX(-1)" } : undefined} />
-          {!finalShot && !live && <Img s={geranium} className="absolute left-[-15px] top-[62px] size-[364px] max-w-none object-cover opacity-30" />}
+          {!finalShot && !live && <Img s={geranium} className="absolute left-1/2 top-1/2 size-[364px] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover opacity-30" />}
           {checking && (
             <div className="fade absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#1b2202]/70">
               <span className="spin h-9 w-9 rounded-full border-[3px] border-white/30 border-t-white" />
@@ -474,11 +479,11 @@ export default function App() {
         <button onClick={() => go("hunt")} aria-label="Close" className="absolute left-[24px] top-[27px] size-[41px]">
           <Img s={cancel} className="absolute inset-0 block size-full max-w-none" />
         </button>
-        <p className={`absolute left-[201.5px] top-[611px] h-[26px] w-[299px] -translate-x-1/2 text-center text-[14px] leading-[24px] text-white ${FONT.body}`}>
+        <p className={`absolute bottom-[237px] left-[201.5px] h-[26px] w-[299px] -translate-x-1/2 text-center text-[14px] leading-[24px] text-white ${FONT.body}`}>
           {finalShot ? "Hold up all four letters together, then snap the word PLAY!" : "Frame the whole plant. Then get a close-up of the bark or buds!"}
         </p>
-        {[[v1, 58.31, 542.93, 31.377, 37.649, 2.66, 3.19], [v2, 319.24, 537.56, 32.844, 42.432, 2.36, 3.04], [v3, 55.14, 147.1, 30.924, 37.789, 2.65, 3.23], [v4, 322.01, 146.21, 29.172, 35.785, 2.79, 3.43]].map(([m, l, t, w, h, py, px], i) => (
-          <div key={i} className="absolute" style={{ left: l as number, top: t as number, width: w as number, height: h as number }}>
+        {[[v1, 58.31, 293.4, 31.377, 37.649, 2.66, 3.19, true], [v2, 319.24, 293.0, 32.844, 42.432, 2.36, 3.04, true], [v3, 55.14, 147.1, 30.924, 37.789, 2.65, 3.23, false], [v4, 322.01, 146.21, 29.172, 35.785, 2.79, 3.43, false]].map(([m, l, t, w, h, py, px, bot], i) => (
+          <div key={i} className="absolute" style={{ left: l as number, [bot ? "bottom" : "top"]: t as number, width: w as number, height: h as number }}>
             <div className="absolute" style={{ inset: `-${py}% -${px}%` }}>
               <Img s={m as string} className="block size-full max-w-none" />
             </div>
@@ -492,14 +497,14 @@ export default function App() {
               </div>
             </div>
           ))}
-        <button onClick={snap} aria-label="Take photo" className="absolute left-[175px] top-[763px] size-[77px] active:scale-95">
+        <button onClick={snap} aria-label="Take photo" className="absolute bottom-[34px] left-[175px] size-[77px] active:scale-95">
           <span className="absolute left-[4px] top-[4px] size-[69px]"><Img s={shutterIn} className="absolute inset-0 block size-full max-w-none" /></span>
           <span className="absolute inset-0"><span className="absolute inset-[-6.49%]"><Img s={shutterOut} className="block size-full max-w-none" /></span></span>
         </button>
-        <button onClick={() => fileRef.current?.click()} aria-label="Choose from gallery" className="absolute inset-[89.47%_74.88%_6.86%_17.16%]">
+        <button onClick={() => fileRef.current?.click()} aria-label="Choose from gallery" className="absolute bottom-[60px] left-[69px] size-[32px]">
           <span className="absolute inset-[-3.13%]"><Img s={gallery} className="block size-full max-w-none" /></span>
         </button>
-        <button onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))} aria-label="Flip camera" className="absolute inset-[89.93%_12.69%_6.15%_77.36%]">
+        <button onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))} aria-label="Flip camera" className="absolute bottom-[53px] left-[311px] h-[34.29px] w-[40px]">
           <span className="absolute inset-[-2.92%_-2.5%]"><Img s={flip} className="block size-full max-w-none" /></span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
@@ -525,22 +530,22 @@ export default function App() {
           )}
         </div>
         {!checking && (
-          <div className="fade">
-            <div className="absolute left-[31px] top-[361px] h-[172px] w-[343px] rounded-[12px] bg-[#f9ffe6]" />
+          <div className="fade absolute inset-0">
+            <div className="absolute left-[31px] top-[361px] h-[128px] w-[343px] rounded-[12px] bg-[#f9ffe6]" />
             <p className={`absolute left-[48px] top-[370px] w-[129px] text-[14px] leading-[24px] text-[#164f31] ${FONT.display}`}>Did you know?</p>
             <p className={`absolute left-[47px] top-[405px] w-[311px] text-[14px] font-bold leading-[20px] text-[#164f31] ${FONT.body}`}>{found.fact}</p>
-            <div className="absolute left-[31px] top-[555px] flex items-center gap-3">
-              <Letters n={k} size={44} />
+            <div className="absolute left-[31px] top-[497px] flex items-center gap-3">
+              <Letters n={k} size={34} />
             </div>
             {last ? (
-              <button onClick={() => go("camera")} className="absolute left-[23px] top-[709px] flex h-[57px] w-[358px] items-center justify-center gap-[10px] rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#c0cb9b] p-[10px] transition active:scale-[0.98]">
+              <button onClick={() => go("camera")} className="absolute bottom-[108px] left-[23px] flex h-[57px] w-[358px] items-center justify-center gap-[10px] rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#c0cb9b] p-[10px] transition active:scale-[0.98]">
                 <span className={`whitespace-nowrap text-[20px] leading-[24px] text-black ${FONT.body}`}>I found all the letters! Take photo</span>
                 <span className="relative size-[24px] shrink-0 overflow-clip">
                   <span className="absolute inset-[8.33%]"><span className="absolute inset-[-5%] block"><Img s={camera} className="block size-full max-w-none" /></span></span>
                 </span>
               </button>
             ) : (
-              <button onClick={() => go("hunt")} className="absolute left-[22px] top-[718px] flex h-[57px] w-[359px] items-center justify-center gap-[10px] rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#1f3d2b] p-[10px] transition active:scale-[0.98]">
+              <button onClick={() => go("hunt")} className="absolute bottom-[99px] left-[22px] flex h-[57px] w-[359px] items-center justify-center gap-[10px] rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#1f3d2b] p-[10px] transition active:scale-[0.98]">
                 <span className={`whitespace-nowrap text-[20px] leading-[24px] text-white ${FONT.body}`}>Next plant</span>
                 <span className="flex items-center justify-center"><span className="-scale-y-100 rotate-180"><span className="relative block size-[24px]"><Img s={arrowRight} className="absolute inset-0 block size-full max-w-none" /></span></span></span>
               </button>
@@ -556,8 +561,8 @@ export default function App() {
     screen = (
       <>
         <p className={`absolute left-[25px] top-[90px] w-[349px] text-[32px] leading-[36px] text-[#164f31] ${FONT.display}`}>Leaderboard</p>
-        <div className="absolute left-[31px] top-[187px] h-[498px] w-[343px] rounded-[12px] bg-[#f9ffe6]" />
-        <div className="absolute left-[31px] top-[207px] flex w-[343px] flex-col gap-[8px]">
+        <div className="absolute left-[31px] top-[187px] w-[343px] rounded-[12px] bg-[#f9ffe6]" style={{ height: Math.min(498, stageH - 187 - 102) }} />
+        <div className="absolute left-[31px] top-[207px] flex w-[343px] flex-col gap-[8px] overflow-y-auto" style={{ height: Math.min(478, stageH - 207 - 112) }}>
           {LEADERS.map(([name, pts], i) => (
             <div key={name} className="relative h-[46px] w-full shrink-0">
               <div className="absolute left-[51px] size-[40px] overflow-hidden rounded-full"><Face i={i} /></div>
@@ -577,7 +582,7 @@ export default function App() {
   if (page === "map") {
     screen = (
       <>
-        <MapView scale={scale} />
+        <MapView scale={scale} stageH={stageH} />
         <p className={`absolute left-[21px] top-[18px] h-[19px] w-[286px] text-[16px] font-bold text-[#164f31] ${FONT.inter}`}>NORTHEASTERN ARBORETUM</p>
         <NavBar active="map" go={go} n={n} />
       </>
@@ -621,7 +626,7 @@ export default function App() {
           
         </div>
 
-        <button onClick={() => go("home")} className="absolute left-[22px] top-[718px] flex h-[57px] w-[359px] items-center justify-center rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#1f3d2b] p-[10px] transition active:scale-[0.98]">
+        <button onClick={() => go("home")} className="absolute bottom-[99px] left-[22px] flex h-[57px] w-[359px] items-center justify-center rounded-[12px] border-[1.5px] border-solid border-[#1f3d2b] bg-[#1f3d2b] p-[10px] transition active:scale-[0.98]">
           <span className={`whitespace-nowrap text-[20px] leading-[24px] text-white ${FONT.body}`}>Back to home</span>
         </button>
         <NavBar active="hunt" go={go} />
@@ -653,7 +658,7 @@ export default function App() {
       `}</style>
       <div
         className="absolute left-1/2 top-0 origin-top"
-        style={{ width: STAGE_W, height: STAGE_H, transform: `translateX(-50%) scale(${scale})` }}
+        style={{ width: STAGE_W, height: stageH, transform: `translateX(-50%) scale(${scale})` }}
       >
         {screen}
       </div>
